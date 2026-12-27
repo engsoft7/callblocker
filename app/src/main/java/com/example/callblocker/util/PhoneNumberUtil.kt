@@ -22,10 +22,22 @@ object PhoneNumberUtil {
         return digits
     }
 
+    /**
+     * Tira o que muda conforme o jeito de discar no Brasil: +55, o zero do interurbano
+     * e o código da operadora. "+55 11 98888-7777", "011 98888-7777" e
+     * "0 15 11 98888-7777" viram "11988887777".
+     */
+    private fun national(digits: String): String {
+        if (digits.startsWith("55") && digits.length in 12..13) return digits.drop(2)
+        if (!digits.startsWith("0")) return digits
+        val semZero = digits.trimStart('0')
+        return if (semZero.length in 12..13) semZero.drop(2) else semZero
+    }
+
     /** Verdadeiro quando os dois números representam o mesmo assinante. */
     fun matches(a: String?, b: String?): Boolean {
-        val na = normalize(a)
-        val nb = normalize(b)
+        val na = national(normalize(a))
+        val nb = national(normalize(b))
         if (na.isEmpty() || nb.isEmpty()) return false
         if (na == nb) return true
         val shorter = if (na.length <= nb.length) na else nb

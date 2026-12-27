@@ -80,12 +80,17 @@ class MainActivity : ComponentActivity() {
                     color = MaterialTheme.colorScheme.background
                 ) {
                     Box(modifier = Modifier.safeDrawingPadding()) {
-                        MainScreen(PreferencesManager(this@MainActivity))
+                        MainScreen(PreferencesManager(this@MainActivity), numberFrom(intent))
                     }
                 }
             }
         }
     }
+
+    /** Número de um toque em "tel:..." noutro app, para já vir digitado no discador. */
+    private fun numberFrom(intent: Intent?): String =
+        intent?.data?.takeIf { it.scheme == "tel" }?.schemeSpecificPart
+            ?.filter { it.isDigit() || it in "+*#" }.orEmpty()
 
     override fun onResume() {
         super.onResume()
@@ -96,7 +101,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun MainScreen(prefs: PreferencesManager) {
+fun MainScreen(prefs: PreferencesManager, initialNumber: String = "") {
     var selectedIndex by remember { mutableStateOf(0) }
 
     Scaffold(
@@ -138,7 +143,7 @@ fun MainScreen(prefs: PreferencesManager) {
             animationSpec = androidx.compose.animation.core.tween(300)
         ) { targetIndex ->
             when (targetIndex) {
-                0 -> DialerScreen()
+                0 -> DialerScreen(initialNumber)
                 1 -> HistoryScreen(prefs)
                 2 -> BlockerSettingsScreen(prefs)
                 3 -> com.example.callblocker.ui.screens.BlacklistScreen()

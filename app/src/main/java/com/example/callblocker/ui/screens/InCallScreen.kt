@@ -21,12 +21,14 @@ import androidx.compose.ui.unit.sp
 import com.example.callblocker.helper.ContactHelper
 import com.example.callblocker.util.CallManager
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @Composable
 fun InCallScreen(onEndCall: () -> Unit) {
     val currentCall by CallManager.currentCall.collectAsState()
     val callState by CallManager.callState.collectAsState()
     val context = LocalContext.current
+    val toneScope = rememberCoroutineScope()
     
     LaunchedEffect(currentCall) {
         if (currentCall == null) {
@@ -126,8 +128,12 @@ fun InCallScreen(onEndCall: () -> Unit) {
                                         .clip(CircleShape)
                                         .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f))
                                         .clickable { 
-                                            CallManager.playDtmfTone(key.first())
-                                            // Optional: Stop tone shortly after
+                                            // Sem o stop, o tom continua soando até o fim da chamada.
+                                            toneScope.launch {
+                                                CallManager.playDtmfTone(key.first())
+                                                delay(150)
+                                                CallManager.stopDtmfTone()
+                                            }
                                         },
                                     contentAlignment = Alignment.Center
                                 ) {

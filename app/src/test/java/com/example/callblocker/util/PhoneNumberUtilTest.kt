@@ -51,4 +51,18 @@ class PhoneNumberUtilTest {
         assertFalse(PhoneNumberUtil.matchesAny(lista, "Desconhecido"))
         assertFalse(PhoneNumberUtil.matchesAny(emptyList(), "11988887777"))
     }
+
+    @Test
+    fun `reconhece o mesmo numero com zero e com operadora`() {
+        val iguais = listOf("+5511988887777", "11 98888-7777", "011 98888-7777", "0 15 11 98888-7777", "0055 11 98888 7777")
+        for (a in iguais) for (b in iguais) assertTrue("$a x $b", PhoneNumberUtil.matches(a, b))
+        assertTrue(PhoneNumberUtil.matches("0 21 11 3333-4444", "+551133334444"))
+        assertTrue(PhoneNumberUtil.matches("0800 123 4567", "08001234567"))
+    }
+
+    @Test
+    fun `ddd 55 nao e confundido com o codigo do pais`() {
+        assertTrue(PhoneNumberUtil.matches("55 99999-8888", "+5555999998888"))
+        assertFalse(PhoneNumberUtil.matches("55 99999-8888", "+5511999998888"))
+    }
 }

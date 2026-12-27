@@ -73,10 +73,10 @@ fun BlacklistScreen() {
             Spacer(modifier = Modifier.width(8.dp))
             FloatingActionButton(
                 onClick = {
-                    if (newNumber.isNotBlank()) {
+                    if (newNumber.any { it.isDigit() }) {
                         coroutineScope.launch {
                             db.blacklistDao().insertNumber(
-                                BlacklistEntity(phoneNumber = newNumber, addedAt = System.currentTimeMillis())
+                                BlacklistEntity(phoneNumber = newNumber.trim(), addedAt = System.currentTimeMillis())
                             )
                             newNumber = ""
                         }

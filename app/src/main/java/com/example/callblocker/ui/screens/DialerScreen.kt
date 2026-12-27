@@ -13,6 +13,7 @@ import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -26,8 +27,8 @@ import com.example.callblocker.helper.ContactHelper
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun DialerScreen() {
-    var phoneNumber by remember { mutableStateOf("") }
+fun DialerScreen(initialNumber: String = "") {
+    var phoneNumber by rememberSaveable { mutableStateOf(initialNumber) }
     val context = LocalContext.current
     
     var hasContactsPermission by remember { 
@@ -47,7 +48,7 @@ fun DialerScreen() {
     ) { isGranted ->
         if (isGranted && phoneNumber.isNotEmpty()) {
             val intent = Intent(Intent.ACTION_CALL)
-            intent.data = Uri.parse("tel:$phoneNumber")
+            intent.data = Uri.fromParts("tel", phoneNumber, null) // aceita # e *, como em *144#
             try { context.startActivity(intent) } catch (e: SecurityException) {}
         } else if (!isGranted) {
             android.widget.Toast.makeText(context, "Precisamos da permissão de telefone para realizar a chamada. Nenhum dado é coletado.", android.widget.Toast.LENGTH_LONG).show()
@@ -162,7 +163,7 @@ fun DialerScreen() {
                     if (phoneNumber.isNotEmpty()) {
                         if (androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.CALL_PHONE) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
                             val intent = Intent(Intent.ACTION_CALL)
-                            intent.data = Uri.parse("tel:$phoneNumber")
+                            intent.data = Uri.fromParts("tel", phoneNumber, null) // aceita # e *, como em *144#
                             try {
                                 context.startActivity(intent)
                             } catch (e: SecurityException) {
