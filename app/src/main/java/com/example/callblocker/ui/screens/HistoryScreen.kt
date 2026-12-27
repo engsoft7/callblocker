@@ -98,7 +98,7 @@ fun HistoryScreen(prefs: PreferencesManager) {
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                items(history) { record ->
+                items(history, key = { it.id }) { record ->
                     HistoryItem(record = record, hasContactsPermission = hasContactsPermission)
                 }
             }
@@ -113,7 +113,7 @@ fun HistoryItem(record: CallEntity, hasContactsPermission: Boolean) {
     val dateString = formatter.format(Date(record.timestamp))
     
     // Resolve contact name
-    var displayName by remember { mutableStateOf(record.phoneNumber) }
+    var displayName by remember(record.phoneNumber) { mutableStateOf(record.phoneNumber) }
     LaunchedEffect(record.phoneNumber, hasContactsPermission) {
         if (hasContactsPermission) {
             val contactName = ContactHelper.getContactName(context, record.phoneNumber)

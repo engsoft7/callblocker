@@ -38,7 +38,7 @@ class CustomInCallService : InCallService() {
         
         if (CallManager.currentCall.value != null && CallManager.currentCall.value != call) {
             Log.d("InCallService", "Multiple calls not supported. Rejecting new call.")
-            call.reject(false, null)
+            if (call.details.state == Call.STATE_RINGING) call.reject(false, null) else call.disconnect()
             return
         }
         
@@ -80,8 +80,12 @@ class CustomInCallService : InCallService() {
     override fun onCallRemoved(call: Call) {
         super.onCallRemoved(call)
         Log.d("InCallService", "Call Removed: ${call.details.handle}")
-        CallManager.updateCall(null)
-        hideOngoingCallNotification()
+        // Se saiu a segunda chamada, recusada acima, a conversa atual continua na tela.
+        val current = CallManager.currentCall.value
+        if (current == null || current == call) {
+            CallManager.updateCall(null)
+            hideOngoingCallNotification()
+        }
     }
     
     private fun showOngoingCallNotification(phoneNumber: String) {

@@ -6,7 +6,8 @@ import android.provider.ContactsContract
 import android.util.Log
 
 object ContactHelper {
-    fun isNumberInContacts(context: Context, phoneNumber: String): Boolean {
+    /** Verdadeiro ou falso conforme a agenda; null quando não foi possível consultá-la. */
+    fun isNumberInContacts(context: Context, phoneNumber: String): Boolean? {
         if (phoneNumber.isBlank()) return false
         
         try {
@@ -18,16 +19,14 @@ object ContactHelper {
             val projection = arrayOf(ContactsContract.PhoneLookup._ID)
             
             context.contentResolver.query(uri, projection, null, null, null)?.use { cursor ->
-                if (cursor.moveToFirst()) {
-                    return true
-                }
+                return cursor.moveToFirst()
             }
         } catch (e: SecurityException) {
             Log.e("ContactHelper", "Permission READ_CONTACTS not granted", e)
         } catch (e: Exception) {
             Log.e("ContactHelper", "Error querying contacts", e)
         }
-        return false
+        return null
     }
 
     fun getContactName(context: Context, phoneNumber: String): String? {
